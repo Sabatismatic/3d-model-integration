@@ -1,25 +1,30 @@
 'use client'
 
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
-import { Suspense, useEffect, useRef, useState, type ComponentRef } from 'react'
+import { Component, Suspense, useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
+import * as THREE from 'three'
 import { SkyStars } from './sky-stars'
 import { Snowfall } from './snowfall'
 import { SkyHaze } from './sky-haze'
 
 const initialPosition: [number, number, number] = [0, 4.5, 11]
 const initialTarget: [number, number, number] = [0.1, 3.6, 0.04]
+const openingPosition: [number, number, number] = [1.5, 5.1, 13]
+const openingTarget: [number, number, number] = [0.35, 3.65, 0.04]
+const treeUrl = '/replacement-tree.glb'
 
 type Props = {
   reset: number
-  onProgress: (loaded: number, total: number) => void
+  phase: 'waiting' | 'revealing' | 'explore'
   onReady: () => void
   onError: () => void
   onUnsupported: () => void
+  onRevealComplete: () => void
 }
 
-function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onReady' | 'onError'>) {
+function Splat({ onReady, onError }: Pick<Props, 'onReady' | 'onError'>) {
   const { gl } = useThree()
   const [objects, setObjects] = useState<{ spark: SparkRenderer; splat: SplatMesh } | null>(null)
 
@@ -29,11 +34,7 @@ function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onR
     let splat: SplatMesh | undefined
     try {
       spark = new SparkRenderer({ renderer: gl, blurAmount: 0.6, focalDistance: 15, apertureAngle: 0.015 })
-      splat = new SplatMesh({
-        url: '/hoorsa-scene-without-tree.spz?v=glow-removed-2',
-        raycastable: false,
-        onProgress: event => { if (active) onProgress(event.loaded, event.total) },
-      })
+      splat = new SplatMesh({ url: '/hoorsa-scene-without-tree.spz?v=glow-removed-2', raycastable: false })
       setObjects({ spark, splat })
       splat.initialized.then(() => { if (active) onReady() }).catch(() => { if (active) onError() })
     } catch {
@@ -44,19 +45,43 @@ function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onR
       splat?.dispose()
       spark?.dispose()
     }
-  }, [gl, onProgress, onReady, onError])
+  }, [gl, onReady, onError])
 
   return objects ? <><primitive object={objects.spark} /><primitive object={objects.splat} /></> : null
 }
 
-function ReplacementTree() {
-  const { scene } = useGLTF('/replacement-tree.glb')
+class TreeErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() {
+    useGLTF.clear(treeUrl)
+    this.props.onError()
+  }
+  render() { return this.state.failed ? null : this.props.children }
+}
+
+function ReplacementTree({ onReady }: { onReady: () => void }) {
+  const { scene } = useGLTF(treeUrl)
+  useEffect(() => { onReady() }, [onReady])
   return <primitive object={scene} position={[0, 0.66, 0]} scale={3.22} />
 }
 
-function SceneContent({ reset, onProgress, onReady, onError }: Props) {
+function SceneContent({ reset, phase, onReady, onError, onRevealComplete }: Props) {
   const { camera } = useThree()
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
+  const [splatReady, setSplatReady] = useState(false)
+  const [treeReady, setTreeReady] = useState(false)
+  const handleSplatReady = useCallback(() => setSplatReady(true), [])
+  const handleTreeReady = useCallback(() => setTreeReady(true), [])
+  const readyFrames = useRef(0)
+  const readyReported = useRef(false)
+  const revealTime = useRef(0)
+  const revealReported = useRef(false)
+  const startPosition = useRef(new THREE.Vector3(...openingPosition))
+  const endPosition = useRef(new THREE.Vector3(...initialPosition))
+  const startTarget = useRef(new THREE.Vector3(...openingTarget))
+  const endTarget = useRef(new THREE.Vector3(...initialTarget))
+
   useEffect(() => {
     if (!reset || !controls.current) return
     camera.position.set(...initialPosition)
@@ -64,17 +89,37 @@ function SceneContent({ reset, onProgress, onReady, onError }: Props) {
     controls.current.update()
   }, [camera, reset])
 
+  useFrame((_, delta) => {
+    if (splatReady && treeReady && !readyReported.current && ++readyFrames.current >= 2) {
+      readyReported.current = true
+      onReady()
+    }
+    if (phase !== 'revealing' || !controls.current || revealReported.current) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    revealTime.current += Math.min(delta, 0.1)
+    const progress = reducedMotion ? 1 : THREE.MathUtils.clamp((revealTime.current - 0.55) / 3, 0, 1)
+    const eased = progress * progress * (3 - 2 * progress)
+    camera.position.lerpVectors(startPosition.current, endPosition.current, eased)
+    controls.current.target.lerpVectors(startTarget.current, endTarget.current, eased)
+    controls.current.update()
+    if (progress === 1) {
+      revealReported.current = true
+      onRevealComplete()
+    }
+  })
+
   return <>
     <color attach="background" args={['#101b38']} />
-    <Splat key="without-tree-or-glow-2" onProgress={onProgress} onReady={onReady} onError={onError} />
+    <Splat onReady={handleSplatReady} onError={onError} />
     <SkyHaze />
     <SkyStars />
     <Snowfall />
-    <Suspense fallback={null}><ReplacementTree /></Suspense>
+    <TreeErrorBoundary onError={onError}><Suspense fallback={null}><ReplacementTree onReady={handleTreeReady} /></Suspense></TreeErrorBoundary>
     <OrbitControls
       ref={controls}
       makeDefault
-      target={initialTarget}
+      target={openingTarget}
+      enabled={phase === 'explore'}
       enableDamping
       dampingFactor={0.06}
       enablePan={false}
@@ -98,7 +143,6 @@ export default function ChristmasScene(props: Props) {
     context?.getExtension('WEBGL_lose_context')?.loseContext()
   }, [props.onUnsupported])
 
-  if (supported === null) return null
-  if (!supported) return <div className="graphics-message" role="alert">This scene needs WebGL 2. Try a browser or device with graphics acceleration enabled.</div>
-  return <Canvas camera={{ position: initialPosition, fov: 48, near: 0.05, far: 200 }} gl={{ antialias: false }} dpr={[1, 1.5]}><SceneContent {...props} /></Canvas>
+  if (!supported) return null
+  return <Canvas camera={{ position: openingPosition, fov: 48, near: 0.05, far: 200 }} gl={{ antialias: false }} dpr={[1, 1.5]}><SceneContent {...props} /></Canvas>
 }
