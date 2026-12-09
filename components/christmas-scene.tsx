@@ -19,7 +19,7 @@ function Splat({ onReady, onError }: Pick<Props, 'onReady' | 'onError'>) {
   useEffect(() => {
     let active = true
     const spark = new SparkRenderer({ renderer: gl })
-    const splat = new SplatMesh({ url: '/hoorsa-scene.spz', raycastable: false })
+    const splat = new SplatMesh({ url: '/hoorsa-scene-final.spz', raycastable: false })
     setObjects({ spark, splat })
     splat.initialized.then(() => { if (active) onReady() }).catch(() => { if (active) onError() })
     return () => { active = false; splat.dispose(); spark.dispose() }
