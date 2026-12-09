@@ -4,6 +4,7 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
 import { Suspense, useEffect, useRef, useState, type ComponentRef } from 'react'
+import { SkyStars } from './sky-stars'
 
 const initialPosition: [number, number, number] = [0, 4.5, 11]
 const initialTarget: [number, number, number] = [0.1, 3.6, 0.04]
@@ -25,7 +26,7 @@ function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onR
     let spark: SparkRenderer | undefined
     let splat: SplatMesh | undefined
     try {
-      spark = new SparkRenderer({ renderer: gl })
+      spark = new SparkRenderer({ renderer: gl, blurAmount: 0.6, focalDistance: 15, apertureAngle: 0.015 })
       splat = new SplatMesh({
         url: '/hoorsa-scene-without-tree.spz?v=glow-removed-2',
         raycastable: false,
@@ -64,6 +65,7 @@ function SceneContent({ reset, onProgress, onReady, onError }: Props) {
   return <>
     <color attach="background" args={['#101b38']} />
     <Splat key="without-tree-or-glow-2" onProgress={onProgress} onReady={onReady} onError={onError} />
+    <SkyStars />
     <Suspense fallback={null}><ReplacementTree /></Suspense>
     <OrbitControls
       ref={controls}
