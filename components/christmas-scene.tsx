@@ -5,6 +5,7 @@ import { OrbitControls, useGLTF } from '@react-three/drei'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
 import { Suspense, useEffect, useRef, useState, type ComponentRef } from 'react'
 import { SkyStars } from './sky-stars'
+import { Snowfall } from './snowfall'
 
 const initialPosition: [number, number, number] = [0, 4.5, 11]
 const initialTarget: [number, number, number] = [0.1, 3.6, 0.04]
@@ -66,6 +67,7 @@ function SceneContent({ reset, onProgress, onReady, onError }: Props) {
     <color attach="background" args={['#101b38']} />
     <Splat key="without-tree-or-glow-2" onProgress={onProgress} onReady={onReady} onError={onError} />
     <SkyStars />
+    <Snowfall />
     <Suspense fallback={null}><ReplacementTree /></Suspense>
     <OrbitControls
       ref={controls}
