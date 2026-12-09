@@ -11,6 +11,15 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
 .scene-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .reset-camera { position: absolute; right: 28px; bottom: 28px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--foreground); background: rgba(16,27,56,.65); border: 1px solid rgba(248,242,229,.3); transition: border-color .2s; }
 .reset-camera:hover { border-color: var(--gold); }
+.gift-shade { position: absolute; inset: 0; pointer-events: none; background: rgba(10,19,39,.24); }
+.gift-controls { position: absolute; bottom: max(6vh, 24px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(90%, 340px); color: var(--foreground); text-align: center; }
+.gift-controls h2 { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(38px, 6vw, 62px); font-weight: 500; line-height: 1; text-shadow: 0 2px 16px var(--background); }
+.gift-kicker { margin: 0; color: var(--foreground); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-shadow: 0 2px 12px var(--background); }
+.gift-secondary { padding: 8px 12px; border: 0; background: rgba(16,27,56,.78); color: var(--foreground); font-size: 13px; }
+.gift-secondary:hover { color: var(--gold); }
+.gift-keyboard { position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 4px; }
+.gift-keyboard:not(:focus-within) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gift-keyboard button { padding: 10px 14px; border: 1px solid var(--gold); background: var(--panel); color: var(--foreground); text-align: left; }
 .welcome-screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 24px; background: var(--background); }
 .welcome-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 600px; }
 .welcome-ornament { color: var(--gold); font-size: 25px; line-height: 1; margin-bottom: 30px; }

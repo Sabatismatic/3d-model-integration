@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useState } from 'react'
 import { RotateCcw, Sparkle } from 'lucide-react'
+import type { GiftSelection, GiftStage } from './tree-gifts'
 
 const ChristmasScene = dynamic(() => import('./christmas-scene'), { ssr: false })
 
@@ -22,6 +23,10 @@ export default function ChristmasExperience() {
   const [error, setError] = useState(false)
   const [unsupported, setUnsupported] = useState(false)
   const [phase, setPhase] = useState<Phase>('waiting')
+  const [selection, setSelection] = useState<GiftSelection>(null)
+  const selectGift = useCallback((index: number) => setSelection(current => current ?? { index, stage: 'flying' }), [])
+  const setGiftStage = useCallback((stage: GiftStage) => setSelection(current => current ? { ...current, stage } : null), [])
+  const returnGift = useCallback(() => setSelection(null), [])
   const handleReady = useCallback(() => setReady(true), [])
   const handleError = useCallback(() => setError(true), [])
   const handleUnsupported = useCallback(() => setUnsupported(true), [])
@@ -34,9 +39,16 @@ export default function ChristmasExperience() {
 
   return <main className="experience">
     <div className="scene-wrap" aria-label="A snowy Christmas world">
-      <ChristmasScene key={attempt} reset={reset} phase={phase} onReady={handleReady} onError={handleError} onUnsupported={handleUnsupported} onRevealComplete={handleRevealComplete} />
+      <ChristmasScene key={attempt} reset={reset} phase={phase} onReady={handleReady} onError={handleError} onUnsupported={handleUnsupported} onRevealComplete={handleRevealComplete} selection={selection} onSelectGift={selectGift} onGiftStage={setGiftStage} onGiftReturned={returnGift} />
     </div>
-    {phase === 'explore' && <button className="reset-camera" onClick={() => setReset(n => n + 1)} aria-label="Reset camera" title="Reset camera"><RotateCcw size={18} /></button>}
+    {phase === 'explore' && !selection && <>
+      <button className="reset-camera" onClick={() => setReset(n => n + 1)} aria-label="Reset camera" title="Reset camera"><RotateCcw size={18} /></button>
+      <nav className="gift-keyboard" aria-label="Choose a gift">{['Red present', 'Gift sack', 'Starry present', 'Polka dot present'].map((name, index) => <button key={name} onClick={() => selectGift(index)}>{name}</button>)}</nav>
+    </>}
+    {selection && <div className="gift-shade" aria-hidden="true" />}
+    {selection && (selection.stage === 'focused' || selection.stage === 'opened') && <section className="gift-controls" role="dialog" aria-label={selection.stage === 'opened' ? 'Your gift' : 'Open your gift'}>
+      {selection.stage === 'opened' ? <><p className="gift-kicker">A LITTLE SOMETHING FOR YOU</p><h2>Test gift</h2><button className="gift-secondary" autoFocus onClick={() => setGiftStage('returning')}>back to the tree</button></> : <><button className="enter-button" autoFocus onClick={() => setGiftStage('opening')}>open <span aria-hidden="true">↗</span></button><button className="gift-secondary" onClick={() => setGiftStage('returning')}>back to the tree</button></>}
+    </section>}
     {phase === 'waiting' && <section className="welcome-screen" aria-label="Welcome">
       <div className="welcome-snow" aria-hidden="true">{snowflakes.map((flake, i) => <span key={i} style={{ left: flake.left, animationDelay: flake.delay, animationDuration: flake.duration, width: flake.size, height: flake.size }} />)}</div>
       <div className="welcome-content">

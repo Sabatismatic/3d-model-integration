@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { SkyStars } from './sky-stars'
 import { Snowfall } from './snowfall'
 import { SkyHaze } from './sky-haze'
-import { TreeGifts, giftUrls } from './tree-gifts'
+import { TreeGifts, giftUrls, type GiftSelection, type GiftStage } from './tree-gifts'
 import { TreeLights } from './tree-lights'
 
 const initialPosition: [number, number, number] = [0, 4.5, 11]
@@ -24,6 +24,10 @@ type Props = {
   onError: () => void
   onUnsupported: () => void
   onRevealComplete: () => void
+  selection: GiftSelection
+  onSelectGift: (index: number) => void
+  onGiftStage: (stage: GiftStage) => void
+  onGiftReturned: () => void
 }
 
 function Splat({ onReady, onError }: Pick<Props, 'onReady' | 'onError'>) {
@@ -88,7 +92,7 @@ function ReplacementTree({ onReady }: { onReady: () => void }) {
   return <primitive object={litTree} position={[0, 0.66, 0]} scale={3.22} />
 }
 
-function SceneContent({ reset, phase, onReady, onError, onRevealComplete }: Props) {
+function SceneContent({ reset, phase, onReady, onError, onRevealComplete, selection, onSelectGift, onGiftStage, onGiftReturned }: Props) {
   const { camera } = useThree()
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const [splatReady, setSplatReady] = useState(false)
@@ -139,12 +143,17 @@ function SceneContent({ reset, phase, onReady, onError, onRevealComplete }: Prop
     <SkyStars />
     <Snowfall />
     <TreeLights />
-    <TreeErrorBoundary onError={onError}><Suspense fallback={null}><ReplacementTree onReady={handleTreeReady} /><TreeGifts onReady={handleGiftsReady} /></Suspense></TreeErrorBoundary>
+    <directionalLight position={[3, 8, 5]} intensity={0.8} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} shadow-camera-near={0.5} shadow-camera-far={20} shadow-bias={-0.0005} shadow-normalBias={0.02} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.655, 1.5]} receiveShadow>
+      <planeGeometry args={[10, 8]} />
+      <shadowMaterial transparent opacity={0.5} depthWrite={false} />
+    </mesh>
+    <TreeErrorBoundary onError={onError}><Suspense fallback={null}><ReplacementTree onReady={handleTreeReady} /><TreeGifts onReady={handleGiftsReady} selection={selection} canSelect={phase === 'explore' && !selection} onSelect={onSelectGift} onStage={onGiftStage} onReturned={onGiftReturned} /></Suspense></TreeErrorBoundary>
     <OrbitControls
       ref={controls}
       makeDefault
       target={openingTarget}
-      enabled={phase === 'explore'}
+      enabled={phase === 'explore' && !selection}
       enableDamping
       dampingFactor={0.06}
       enablePan={false}
@@ -169,5 +178,5 @@ export default function ChristmasScene(props: Props) {
   }, [props.onUnsupported])
 
   if (!supported) return null
-  return <Canvas camera={{ position: openingPosition, fov: 48, near: 0.05, far: 200 }} gl={{ antialias: false }} dpr={[1, 1.5]}><SceneContent {...props} /></Canvas>
+  return <Canvas shadows camera={{ position: openingPosition, fov: 48, near: 0.05, far: 200 }} gl={{ antialias: false }} dpr={[1, 1.5]}><SceneContent {...props} /></Canvas>
 }
