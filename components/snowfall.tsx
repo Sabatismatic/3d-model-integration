@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
-const FLAKE_COUNT = 700
+const FLAKE_COUNT = 1400
 const TOP = 13
 const GROUND = 0.72
 

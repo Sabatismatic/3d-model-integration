@@ -6,7 +6,8 @@ import * as THREE from 'three'
 
 export function SkyStars() {
   const material = useRef<THREE.ShaderMaterial>(null)
-  const { positions, sizes, phases } = useMemo(() => {
+  const lights = useRef<(THREE.PointLight | null)[]>([])
+  const { positions, sizes, phases, lightIndices } = useMemo(() => {
     const positions = new Float32Array(180 * 3)
     const sizes = new Float32Array(180)
     const phases = new Float32Array(180)
@@ -25,14 +26,32 @@ export function SkyStars() {
       sizes[i] = 1.5 + Math.pow(random(), 3) * 4
       phases[i] = random() * Math.PI * 2
     }
-    return { positions, sizes, phases }
+    const lightIndices = Array.from({ length: sizes.length }, (_, i) => i)
+      .filter(i => Math.abs(positions[i * 3]) < 14 && positions[i * 3 + 1] < 16)
+      .sort((a, b) => sizes[b] - sizes[a])
+      .slice(0, 3)
+    return { positions, sizes, phases, lightIndices }
   }, [])
 
   useFrame(({ clock }) => {
-    if (material.current) material.current.uniforms.time.value = clock.elapsedTime
+    const time = clock.elapsedTime
+    if (material.current) material.current.uniforms.time.value = time
+    lights.current.forEach((light, i) => {
+      if (light) light.intensity = 140 + 25 * Math.sin(time * 0.6 + phases[lightIndices[i]])
+    })
   })
 
-  return <points frustumCulled={false} renderOrder={100}>
+  return <>
+    {lightIndices.map((index, i) => <pointLight
+      key={index}
+      ref={light => { lights.current[i] = light }}
+      position={[positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]]}
+      color="#ffe9bb"
+      intensity={140}
+      distance={60}
+      decay={2}
+    />)}
+    <points frustumCulled={false} renderOrder={100}>
     <bufferGeometry>
       <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       <bufferAttribute attach="attributes-size" args={[sizes, 1]} />
@@ -52,8 +71,8 @@ export function SkyStars() {
         varying float brightness;
         void main() {
           vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
-          brightness = 0.55 + 0.45 * sin(time * 1.1 + phase);
-          gl_PointSize = size * (0.75 + brightness * 0.5) * (22.0 / -viewPosition.z);
+          brightness = 0.72 + 0.28 * sin(time * 1.1 + phase);
+          gl_PointSize = size * 2.0 * (0.8 + brightness * 0.4) * (22.0 / -viewPosition.z);
           gl_Position = projectionMatrix * viewPosition;
         }
       `}
@@ -62,9 +81,11 @@ export function SkyStars() {
         void main() {
           float distanceFromCenter = length(gl_PointCoord - vec2(0.5));
           float glow = 1.0 - smoothstep(0.0, 0.5, distanceFromCenter);
-          gl_FragColor = vec4(1.0, 0.91, 0.72, glow * brightness * 0.85);
+          float core = 1.0 - smoothstep(0.0, 0.12, distanceFromCenter);
+          gl_FragColor = vec4(mix(vec3(1.0, 0.82, 0.57), vec3(1.0), core), (glow * 0.55 + core * 0.45) * brightness);
         }
       `}
     />
-  </points>
+    </points>
+  </>
 }
