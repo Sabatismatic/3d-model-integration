@@ -5,8 +5,8 @@ import { OrbitControls } from '@react-three/drei'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
 
-const initialPosition: [number, number, number] = [0, 9, 32]
-const initialTarget: [number, number, number] = [0, 9, 0]
+const initialPosition: [number, number, number] = [0, 4.5, 11]
+const initialTarget: [number, number, number] = [0.1, 3.6, 0.04]
 
 type Props = {
   reset: number
@@ -59,7 +59,7 @@ function SceneContent({ reset, onProgress, onReady, onError }: Props) {
   return <>
     <color attach="background" args={['#101b38']} />
     <Splat onProgress={onProgress} onReady={onReady} onError={onError} />
-    <OrbitControls ref={controls} makeDefault target={initialTarget} enableDamping dampingFactor={0.06} minDistance={2} maxDistance={100} />
+    <OrbitControls ref={controls} makeDefault target={initialTarget} enableDamping dampingFactor={0.06} enableRotate enableZoom enablePan screenSpacePanning minDistance={1.5} maxDistance={80} />
   </>
 }
 
