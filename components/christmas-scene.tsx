@@ -178,5 +178,5 @@ export default function ChristmasScene(props: Props) {
   }, [props.onUnsupported])
 
   if (!supported) return null
-  return <Canvas shadows camera={{ position: openingPosition, fov: 48, near: 0.05, far: 200 }} gl={{ antialias: false }} dpr={[1, 1.5]}><SceneContent {...props} /></Canvas>
+  return <Canvas shadows camera={{ position: openingPosition, fov: 48, near: 0.05, far: 200 }} gl={{ antialias: false }} onCreated={({ gl }) => { gl.localClippingEnabled = true }} dpr={[1, 1.5]}><SceneContent {...props} /></Canvas>
 }

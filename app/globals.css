@@ -12,11 +12,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
 .reset-camera { position: absolute; right: 28px; bottom: 28px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--foreground); background: rgba(16,27,56,.65); border: 1px solid rgba(248,242,229,.3); transition: border-color .2s; }
 .reset-camera:hover { border-color: var(--gold); }
 .gift-shade { position: absolute; inset: 0; pointer-events: none; background: rgba(10,19,39,.24); }
-.gift-controls { position: absolute; bottom: max(6vh, 24px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(90%, 340px); color: var(--foreground); text-align: center; }
+.gift-controls { position: absolute; bottom: max(6vh, 24px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(92%, 430px); color: var(--foreground); text-align: center; }
 .gift-controls h2 { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(38px, 6vw, 62px); font-weight: 500; line-height: 1; text-shadow: 0 2px 16px var(--background); }
 .gift-kicker { margin: 0; color: var(--foreground); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-shadow: 0 2px 12px var(--background); }
-.gift-secondary { padding: 8px 12px; border: 0; background: rgba(16,27,56,.78); color: var(--foreground); font-size: 13px; }
-.gift-secondary:hover { color: var(--gold); }
+.gift-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; width: 100%; }
+.gift-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 12px 21px; border: 1px solid rgba(248,242,229,.45); border-radius: 999px; background: rgba(16,27,56,.62); color: var(--foreground); font-size: 14px; font-weight: 600; box-shadow: 0 8px 30px rgba(16,27,56,.3), inset 0 1px 0 rgba(248,242,229,.2); backdrop-filter: blur(20px) saturate(145%); -webkit-backdrop-filter: blur(20px) saturate(145%); transition: transform .2s, background .2s, border-color .2s; }
+.gift-button:hover { transform: translateY(-2px); background: rgba(24,39,68,.82); border-color: var(--gold); }
+.gift-button-primary { background: rgba(85,70,48,.7); border-color: rgba(232,199,131,.65); }
+.gift-button-primary svg { color: var(--gold); }
 .gift-keyboard { position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 4px; }
 .gift-keyboard:not(:focus-within) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .gift-keyboard button { padding: 10px 14px; border: 1px solid var(--gold); background: var(--panel); color: var(--foreground); text-align: left; }

@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useState } from 'react'
-import { RotateCcw, Sparkle } from 'lucide-react'
+import { ArrowLeft, RotateCcw, Sparkle, Sparkles } from 'lucide-react'
 import type { GiftSelection, GiftStage } from './tree-gifts'
 
 const ChristmasScene = dynamic(() => import('./christmas-scene'), { ssr: false })
@@ -47,7 +47,7 @@ export default function ChristmasExperience() {
     </>}
     {selection && <div className="gift-shade" aria-hidden="true" />}
     {selection && (selection.stage === 'focused' || selection.stage === 'opened') && <section className="gift-controls" role="dialog" aria-label={selection.stage === 'opened' ? 'Your gift' : 'Open your gift'}>
-      {selection.stage === 'opened' ? <><p className="gift-kicker">A LITTLE SOMETHING FOR YOU</p><h2>Test gift</h2><button className="gift-secondary" autoFocus onClick={() => setGiftStage('returning')}>back to the tree</button></> : <><button className="enter-button" autoFocus onClick={() => setGiftStage('opening')}>open <span aria-hidden="true">↗</span></button><button className="gift-secondary" onClick={() => setGiftStage('returning')}>back to the tree</button></>}
+      {selection.stage === 'opened' ? <><p className="gift-kicker">A LITTLE SOMETHING FOR YOU</p><h2>Test gift</h2><button className="gift-button gift-button-secondary" autoFocus onClick={() => setGiftStage('returning')}><ArrowLeft size={16} aria-hidden="true" /> back to the tree</button></> : <div className="gift-actions"><button className="gift-button gift-button-primary" autoFocus onClick={() => setGiftStage('opening')}><Sparkles size={17} aria-hidden="true" /> open gift</button><button className="gift-button gift-button-secondary" onClick={() => setGiftStage('returning')}><ArrowLeft size={16} aria-hidden="true" /> back to the tree</button></div>}
     </section>}
     {phase === 'waiting' && <section className="welcome-screen" aria-label="Welcome">
       <div className="welcome-snow" aria-hidden="true">{snowflakes.map((flake, i) => <span key={i} style={{ left: flake.left, animationDelay: flake.delay, animationDuration: flake.duration, width: flake.size, height: flake.size }} />)}</div>
