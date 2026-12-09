@@ -59,7 +59,20 @@ function SceneContent({ reset, onProgress, onReady, onError }: Props) {
   return <>
     <color attach="background" args={['#101b38']} />
     <Splat onProgress={onProgress} onReady={onReady} onError={onError} />
-    <OrbitControls ref={controls} makeDefault target={initialTarget} enableDamping dampingFactor={0.06} enableRotate enableZoom enablePan screenSpacePanning minDistance={1.5} maxDistance={80} />
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      target={initialTarget}
+      enableDamping
+      dampingFactor={0.06}
+      enablePan={false}
+      minDistance={8}
+      maxDistance={14}
+      minPolarAngle={1.1}
+      maxPolarAngle={1.55}
+      minAzimuthAngle={-0.6}
+      maxAzimuthAngle={0.6}
+    />
   </>
 }
 

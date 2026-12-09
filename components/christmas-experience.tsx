@@ -28,7 +28,7 @@ export default function ChristmasExperience() {
     <section className="intro" aria-label="Welcome"><p className="eyebrow"><Sparkles size={14} /> MADE WITH WONDER, FOR HOORSA</p><h1>A little Christmas<br /><em>magic.</em></h1><p className="intro-copy">A starry night, a tree full of treasures, and a little world made just for you.</p></section>
     {!ready && !splatError && !unsupported && <div className="loading-pill" role="status"><span className="status-dot" />{progress === null ? 'Downloading the SPZ scene...' : progress < 100 ? `Downloading the SPZ scene... ${progress}%` : 'Preparing the SPZ scene...'}</div>}
     {splatError && <div className="error-pill" role="alert">The SPZ scene could not load. <button onClick={retry}>Try again</button></div>}
-    <div className="bottom-bar"><div className="instruction"><MousePointer2 size={16} /><span>DRAG TO ORBIT <span className="separator"> / </span> SCROLL TO ZOOM <span className="separator"> / </span> RIGHT-DRAG TO PAN</span></div><div className="bottom-actions"><button onClick={() => setReset(n => n + 1)} aria-label="Reset camera" title="Reset view"><RotateCcw size={17} /></button></div></div>
+    <div className="bottom-bar"><div className="instruction"><MousePointer2 size={16} /><span>DRAG TO EXPLORE <span className="separator"> / </span> SCROLL OR PINCH TO ZOOM</span></div><div className="bottom-actions"><button onClick={() => setReset(n => n + 1)} aria-label="Reset camera" title="Reset view"><RotateCcw size={17} /></button></div></div>
     <div className="corner-note"><span>✳</span> A WORLD OF LITTLE WONDERS <span>✳</span></div>
   </main>
 }
