@@ -3,11 +3,13 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { SkyStars } from './sky-stars'
 import { Snowfall } from './snowfall'
 import { SkyHaze } from './sky-haze'
+import { TreeGifts, giftUrls } from './tree-gifts'
+import { TreeLights } from './tree-lights'
 
 const initialPosition: [number, number, number] = [0, 4.5, 11]
 const initialTarget: [number, number, number] = [0.1, 3.6, 0.04]
@@ -55,6 +57,7 @@ class TreeErrorBoundary extends Component<{ onError: () => void; children: React
   static getDerivedStateFromError() { return { failed: true } }
   componentDidCatch() {
     useGLTF.clear(treeUrl)
+    useGLTF.clear(giftUrls)
     this.props.onError()
   }
   render() { return this.state.failed ? null : this.props.children }
@@ -62,8 +65,27 @@ class TreeErrorBoundary extends Component<{ onError: () => void; children: React
 
 function ReplacementTree({ onReady }: { onReady: () => void }) {
   const { scene } = useGLTF(treeUrl)
+  const litTree = useMemo(() => {
+    const tree = scene.clone(true)
+    tree.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return
+      const materials = Array.isArray(object.material) ? object.material : [object.material]
+      const litMaterials = materials.map(material => {
+        if (!(material instanceof THREE.MeshStandardMaterial) || !material.emissiveMap) return material
+        const lit = material.clone()
+        lit.map = lit.emissiveMap
+        lit.color.set('#ffffff')
+        lit.emissive.setScalar(0.25)
+        lit.roughness = 1
+        lit.needsUpdate = true
+        return lit
+      })
+      object.material = Array.isArray(object.material) ? litMaterials : litMaterials[0]
+    })
+    return tree
+  }, [scene])
   useEffect(() => { onReady() }, [onReady])
-  return <primitive object={scene} position={[0, 0.66, 0]} scale={3.22} />
+  return <primitive object={litTree} position={[0, 0.66, 0]} scale={3.22} />
 }
 
 function SceneContent({ reset, phase, onReady, onError, onRevealComplete }: Props) {
@@ -71,8 +93,10 @@ function SceneContent({ reset, phase, onReady, onError, onRevealComplete }: Prop
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const [splatReady, setSplatReady] = useState(false)
   const [treeReady, setTreeReady] = useState(false)
+  const [giftsReady, setGiftsReady] = useState(false)
   const handleSplatReady = useCallback(() => setSplatReady(true), [])
   const handleTreeReady = useCallback(() => setTreeReady(true), [])
+  const handleGiftsReady = useCallback(() => setGiftsReady(true), [])
   const readyFrames = useRef(0)
   const readyReported = useRef(false)
   const revealTime = useRef(0)
@@ -90,7 +114,7 @@ function SceneContent({ reset, phase, onReady, onError, onRevealComplete }: Prop
   }, [camera, reset])
 
   useFrame((_, delta) => {
-    if (splatReady && treeReady && !readyReported.current && ++readyFrames.current >= 2) {
+    if (splatReady && treeReady && giftsReady && !readyReported.current && ++readyFrames.current >= 2) {
       readyReported.current = true
       onReady()
     }
@@ -114,7 +138,8 @@ function SceneContent({ reset, phase, onReady, onError, onRevealComplete }: Prop
     <SkyHaze />
     <SkyStars />
     <Snowfall />
-    <TreeErrorBoundary onError={onError}><Suspense fallback={null}><ReplacementTree onReady={handleTreeReady} /></Suspense></TreeErrorBoundary>
+    <TreeLights />
+    <TreeErrorBoundary onError={onError}><Suspense fallback={null}><ReplacementTree onReady={handleTreeReady} /><TreeGifts onReady={handleGiftsReady} /></Suspense></TreeErrorBoundary>
     <OrbitControls
       ref={controls}
       makeDefault
