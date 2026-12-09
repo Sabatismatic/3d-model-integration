@@ -27,7 +27,7 @@ function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onR
     try {
       spark = new SparkRenderer({ renderer: gl })
       splat = new SplatMesh({
-        url: '/hoorsa-scene-without-tree.spz',
+        url: '/hoorsa-scene-without-tree.spz?v=glow-removed',
         raycastable: false,
         onProgress: event => { if (active) onProgress(event.loaded, event.total) },
       })
@@ -63,7 +63,7 @@ function SceneContent({ reset, onProgress, onReady, onError }: Props) {
 
   return <>
     <color attach="background" args={['#101b38']} />
-    <Splat onProgress={onProgress} onReady={onReady} onError={onError} />
+    <Splat key="without-tree-or-glow" onProgress={onProgress} onReady={onReady} onError={onError} />
     <Suspense fallback={null}><ReplacementTree /></Suspense>
     <OrbitControls
       ref={controls}
