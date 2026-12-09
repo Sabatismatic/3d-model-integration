@@ -48,7 +48,7 @@ function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onR
 
 function ReplacementTree() {
   const { scene } = useGLTF('/replacement-tree.glb')
-  return <primitive object={scene} position={[0, 0.86, 0]} scale={3.22} />
+  return <primitive object={scene} position={[0, 0.66, 0]} scale={3.22} />
 }
 
 function SceneContent({ reset, onProgress, onReady, onError }: Props) {
