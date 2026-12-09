@@ -1,9 +1,9 @@
 'use client'
 
 import { Canvas, useThree } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, useGLTF } from '@react-three/drei'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
-import { useEffect, useRef, useState, type ComponentRef } from 'react'
+import { Suspense, useEffect, useRef, useState, type ComponentRef } from 'react'
 
 const initialPosition: [number, number, number] = [0, 4.5, 11]
 const initialTarget: [number, number, number] = [0.1, 3.6, 0.04]
@@ -27,7 +27,7 @@ function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onR
     try {
       spark = new SparkRenderer({ renderer: gl })
       splat = new SplatMesh({
-        url: '/hoorsa-scene-final.spz',
+        url: '/hoorsa-scene-without-tree.spz',
         raycastable: false,
         onProgress: event => { if (active) onProgress(event.loaded, event.total) },
       })
@@ -46,6 +46,11 @@ function Splat({ onProgress, onReady, onError }: Pick<Props, 'onProgress' | 'onR
   return objects ? <><primitive object={objects.spark} /><primitive object={objects.splat} /></> : null
 }
 
+function ReplacementTree() {
+  const { scene } = useGLTF('/replacement-tree.glb')
+  return <primitive object={scene} position={[0, 0.86, 0]} scale={3.22} />
+}
+
 function SceneContent({ reset, onProgress, onReady, onError }: Props) {
   const { camera } = useThree()
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
@@ -59,6 +64,7 @@ function SceneContent({ reset, onProgress, onReady, onError }: Props) {
   return <>
     <color attach="background" args={['#101b38']} />
     <Splat onProgress={onProgress} onReady={onReady} onError={onError} />
+    <Suspense fallback={null}><ReplacementTree /></Suspense>
     <OrbitControls
       ref={controls}
       makeDefault
